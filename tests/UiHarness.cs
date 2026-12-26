@@ -86,6 +86,7 @@ internal static class UiHarness
         string webp = Path.Combine(assets, "透明图形.webp");
         string outputRoot = Path.Combine(work, "outputs");
         Directory.CreateDirectory(outputRoot);
+        form.Activate();
         await Task.Delay(250);
         Application.DoEvents();
 
@@ -118,6 +119,25 @@ internal static class UiHarness
         Check(Get<M3Button>("btnScopePrimary").Selected && !Get<M3Button>("btnScopeAll").Selected, "默认显示范围为仅主屏幕");
         await Task.Delay(120);
         Snapshot("02-preview-small.png");
+
+        // v1.0.1 回归：按钮获得键盘焦点时，焦点环必须完整画在按钮内部，不能出现被裁剪的椭圆弧残片。
+        M3Button btnReselect = Get<M3Button>("btnReselect");
+        btnReselect.Focus();
+        await Task.Delay(180);
+        Check(btnReselect.Focused, "重新选择按钮可获得焦点（Outlined 焦点环）");
+        Snapshot("09-focus-outlined.png");
+        M3Button btnStartFocus = Get<M3Button>("btnStart");
+        btnStartFocus.Focus();
+        await Task.Delay(180);
+        Check(btnStartFocus.Focused, "开始制作按钮可获得焦点（Filled 焦点环）");
+        Snapshot("10-focus-filled.png");
+        M3Button btnScopeAllFocus = Get<M3Button>("btnScopeAll");
+        btnScopeAllFocus.Focus();
+        await Task.Delay(180);
+        Check(btnScopeAllFocus.Focused, "分段按钮可获得焦点（分段焦点环）");
+        Snapshot("11-focus-segment.png");
+        btnStartFocus.Focus();
+        await Task.Delay(100);
 
         Get<M3Button>("btnScopeAll").PerformClick();
         await Task.Delay(80);
@@ -158,6 +178,14 @@ internal static class UiHarness
         Check(Get<M3Button>("btnStart").Enabled, "大图未压缩时可直接按大图模式制作");
         await Task.Delay(150);
         Snapshot("04-preview-large.png");
+
+        // 模式卡片在点击后也会获得焦点；确认其焦点环内缩、完整，不被外边界裁剪。
+        mode.Focus();
+        await Task.Delay(180);
+        Check(mode.Focused, "压缩模式卡片可获得焦点（模式卡片焦点环）");
+        Snapshot("12-focus-mode-card.png");
+        Get<M3Button>("btnStart").Focus();
+        await Task.Delay(100);
 
         // 最小窗口尺寸下仍应保持完整布局：所有控件不出界，压缩卡片与底部主按钮之间留出保存位置说明。
         Size originalSize = form.Size;

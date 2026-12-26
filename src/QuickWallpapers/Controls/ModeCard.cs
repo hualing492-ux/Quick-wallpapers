@@ -287,7 +287,12 @@ namespace QuickWallpapers
             if (allowCompression && pressProgress > 0.001f)
                 UiDrawing.FillRoundRect(g, card, 20f, UiTheme.Alpha(foreground, (int)(pressProgress * 12f)));
             if (Focused && allowCompression)
-                UiDrawing.DrawRoundRect(g, RectangleF.Inflate(card, 2.5f, 2.5f), 22.5f, UiTheme.Alpha(foreground, 200), 1.8f);
+            {
+                // 内缩的焦点环：保持在控件边界内，避免四角被裁剪成零散弧线。
+                const float focusInset = 2.5f;
+                UiDrawing.DrawRoundRect(g, RectangleF.Inflate(card, -focusInset, -focusInset),
+                    20f - focusInset, UiTheme.Alpha(foreground, 210), 1.8f);
+            }
 
             string title;
             string body;

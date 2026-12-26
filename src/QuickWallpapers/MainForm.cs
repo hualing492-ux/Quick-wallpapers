@@ -876,7 +876,7 @@ namespace QuickWallpapers
                 UiDrawing.DrawIcon(g, UiIcon.Shield, new RectangleF(x, y + 2f, 15f, 15f), UiTheme.Alpha(UiTheme.OnSurfaceVariant, 220), 2f);
                 UiDrawing.DrawText(g, text, font, UiTheme.OnSurfaceVariant, new RectangleF(x + 22f, y, size.Width + 4f, 20f), TextAnchor.Left, false, false);
             }
-            string version = "v1.0.0 · MIT";
+            string version = "v1.0.1 · MIT";
             Font small = UiTheme.Font(11.5f, FontStyle.Regular);
             UiDrawing.DrawText(g, version, small, UiTheme.Alpha(UiTheme.OnSurfaceVariant, 190), new RectangleF(cw - margin - 100f, ch - 34f, 100f, 18f), TextAnchor.Right, false, false);
         }

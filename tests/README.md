@@ -17,7 +17,7 @@ powershell -ExecutionPolicy Bypass -File .\tests\run-core-ui.ps1
 `RESULT passed=… failed=…`。截图保存在 `tests/bin/ui-*/screens/`，生成文件在 `tests/bin/ui-*/outputs/`。
 
 - 核心测试（`QWCoreTests.cs`）：66 项断言，包括 2600×2000 随机噪声 BMP 压缩压力测试（约数秒）。
-- UI 集成（`UiHarness.cs`）：在真实 WinForms 消息循环中驱动实际 `MainForm`，约 18 秒；不会写入真实壁纸设置。
+- UI 集成（`UiHarness.cs`）：50 项断言，在真实 WinForms 消息循环中驱动实际 `MainForm`，约 18 秒；包含 4 项焦点环状态断言，不会写入真实壁纸设置。
 
 ## 2. 真实 BAT 运行时测试（会临时修改当前用户壁纸）
 

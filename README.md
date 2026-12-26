@@ -10,10 +10,10 @@ Quick-wallpapers 面向学生和教室多媒体电脑场景：在任意 Windows 
 
 ## 直接下载
 
-- **绿色版应用本体（推荐）**：[点击下载 Quick-wallpapers.exe](https://github.com/hualing492-ux/Quick-wallpapers/releases/download/v1.0.0/Quick-wallpapers.exe)
-- **完整离线包（源码 + EXE + 文档 + 测试）**：[点击下载 Quick-wallpapers-v1.0.0-win.zip](https://github.com/hualing492-ux/Quick-wallpapers/releases/download/v1.0.0/Quick-wallpapers-v1.0.0-win.zip)
+- **绿色版应用本体（推荐）**：[点击下载 Quick-wallpapers.exe](https://github.com/hualing492-ux/Quick-wallpapers/releases/download/v1.0.1/Quick-wallpapers.exe)
+- **完整离线包（源码 + EXE + 文档 + 测试）**：[点击下载 Quick-wallpapers-v1.0.1-win.zip](https://github.com/hualing492-ux/Quick-wallpapers/releases/download/v1.0.1/Quick-wallpapers-v1.0.1-win.zip)
 - **所有版本与更新记录**：[GitHub Releases](https://github.com/hualing492-ux/Quick-wallpapers/releases)
-- **校验文件**：[SHA256SUMS.txt](https://github.com/hualing492-ux/Quick-wallpapers/releases/download/v1.0.0/SHA256SUMS.txt)，下载后可核对 EXE 的 SHA-256。
+- **校验文件**：[SHA256SUMS.txt](https://github.com/hualing492-ux/Quick-wallpapers/releases/download/v1.0.1/SHA256SUMS.txt)，下载后可核对 EXE 的 SHA-256。
 
 > GitHub 仓库页面右侧的 **Releases** 区域也列出了这些文件，其中 `Quick-wallpapers.exe` 即应用本体，不需要下载源代码或自行编译。
 
@@ -158,7 +158,7 @@ Quick-wallpapers/
 交付前已运行三类自动化测试，最终版本汇总见 [docs/测试报告.md](docs/测试报告.md)：
 
 - **66 项核心测试**：四类图片读取/WebP 透明通道/错误校验、压缩、BAT 静态安全扫描、Base64 原文还原、输出文件。
-- **46 项 UI 集成测试**：真实 `MainForm` 消息循环内的上传、预览、范围切换、压缩、错误重试、两种生成模式与清理。
+- **50 项 UI 集成测试**：真实 `MainForm` 消息循环内的上传、预览、范围切换、压缩、错误重试、两种生成模式、焦点环状态与清理。
 - **29 项真实 Windows BAT 运行时测试**：小图/大图实跑、中文目录、注册表与本地副本、恢复默认、损坏/缺图错误路径；
   另验证了 4.8 MB 噪声 JPEG 内嵌到 6.6 MB BAT 时仍可正确设置（约 13 秒，结束后恢复测试前壁纸）。
 

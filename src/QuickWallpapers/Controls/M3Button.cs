@@ -294,10 +294,14 @@ namespace QuickWallpapers
                 }
             }
 
-            if (Focused)
+            if (Focused && Enabled)
             {
-                RectangleF ring = RectangleF.Inflate(full, 2f, 2f);
-                UiDrawing.DrawRoundRect(g, ring, radius + 2f, UiTheme.Alpha(UiTheme.Primary, 190), 1.6f);
+                // 焦点环必须绘制在控件自身边界内：WinForms 会裁剪超出控件的像素，
+                // 若向外扩张，椭圆两端就只剩几段圆弧残片（v1.0.0 的焦点环 bug）。
+                const float focusInset = 2f;
+                RectangleF ring = RectangleF.Inflate(full, -focusInset, -focusInset);
+                Color focusColor = variant == ButtonVariant.Filled ? UiTheme.OnPrimary : UiTheme.Primary;
+                UiDrawing.DrawRoundRect(g, ring, Math.Max(1f, radius - focusInset), UiTheme.Alpha(focusColor, 230), 1.7f);
             }
 
             Font font = UiTheme.Font(14.5f, FontStyle.Bold);
@@ -347,11 +351,14 @@ namespace QuickWallpapers
                     g.DrawPath(pen, path);
                 }
             }
-            if (Focused)
+            if (Focused && Enabled)
             {
-                RectangleF ring = RectangleF.Inflate(full, 2f, 2f);
-                using (GraphicsPath ringPath = PartialRoundedRect(ring, isLeft ? new float[] { radius + 2, radius + 2, 0, 0 } : new float[] { 0, 0, radius + 2, radius + 2 }))
-                using (Pen ringPen = new Pen(UiTheme.Alpha(UiTheme.Primary, 190), 1.6f))
+                // 分段按钮同样在自身范围内绘制焦点环，避免左右两端出现被裁剪的弧线。
+                const float focusInset = 2f;
+                RectangleF ring = RectangleF.Inflate(full, -focusInset, -focusInset);
+                float ringRadius = Math.Max(1f, radius - focusInset);
+                using (GraphicsPath ringPath = PartialRoundedRect(ring, isLeft ? new float[] { ringRadius, ringRadius, 0, 0 } : new float[] { 0, 0, ringRadius, ringRadius }))
+                using (Pen ringPen = new Pen(UiTheme.Alpha(UiTheme.Primary, 230), 1.7f))
                 {
                     g.DrawPath(ringPen, ringPath);
                 }
