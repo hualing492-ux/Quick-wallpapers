@@ -8,6 +8,15 @@ Quick-wallpapers 面向学生和教室多媒体电脑场景：在任意 Windows 
 `QuickWallpaper.bat`；把它（大图模式还要带上同目录的图片）拷到 U 盘，到目标电脑上双击，就能把桌面壁纸
 换成自定义图片。壁纸会复制到目标电脑的本地硬盘并写入当前用户设置，**拔掉 U 盘、注销或重启后仍然生效**。
 
+## 直接下载
+
+- **绿色版应用本体（推荐）**：[点击下载 Quick-wallpapers.exe](https://github.com/hualing492-ux/Quick-wallpapers/releases/download/v1.0.0/Quick-wallpapers.exe)
+- **完整离线包（源码 + EXE + 文档 + 测试）**：[点击下载 Quick-wallpapers-v1.0.0-win.zip](https://github.com/hualing492-ux/Quick-wallpapers/releases/download/v1.0.0/Quick-wallpapers-v1.0.0-win.zip)
+- **所有版本与更新记录**：[GitHub Releases](https://github.com/hualing492-ux/Quick-wallpapers/releases)
+- **校验文件**：[SHA256SUMS.txt](https://github.com/hualing492-ux/Quick-wallpapers/releases/download/v1.0.0/SHA256SUMS.txt)，下载后可核对 EXE 的 SHA-256。
+
+> GitHub 仓库页面右侧的 **Releases** 区域也列出了这些文件，其中 `Quick-wallpapers.exe` 即应用本体，不需要下载源代码或自行编译。
+
 ## 功能亮点
 
 - **极简三步**：上传图片 → 预览并点击“开始制作” → 拷贝到 U 盘运行。
@@ -24,7 +33,7 @@ Quick-wallpapers 面向学生和教室多媒体电脑场景：在任意 Windows 
 
 ## 快速开始
 
-1. 在 Windows 10/11（已自带 .NET Framework 4.8）上直接双击 `dist/Quick-wallpapers.exe`。
+1. 在 Windows 10/11（已自带 .NET Framework 4.8）上直接双击下载好的 `Quick-wallpapers.exe`（或完整包中的 `dist/Quick-wallpapers.exe`）。
    - Windows 7 SP1 请先安装 .NET Framework 4.8（或至少 4.7.2）；Windows 8/8.1 请安装 .NET Framework 4.8。
    - 主程序为 AnyCPU，不区分 32/64 位；主程序本身以标准用户权限运行。
 2. 点击或拖拽一张图片到首页的上传区域。
