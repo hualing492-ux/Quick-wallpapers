@@ -1,0 +1,203 @@
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+:: 脚本按 ANSI/GBK 保存，进入脚本后统一为 936 代码页，兼容中文版 Windows 7 与 10/11。
+chcp 936 >nul 2>&1
+title Quick-wallpapers
+
+:: ============================================================
+::  Quick-wallpapers 一键更换桌面壁纸
+::  生成模式: @@MODE_LABEL@@
+::  显示范围: @@SCOPE_LABEL@@
+::  本脚本只做这些事: 准备图片 -> 写入当前用户壁纸设置 -> 调用系统 API 立即生效
+::  无网络请求、无启动项、无服务、无驻留、无加密或混淆。
+::  开源协议: MIT
+:: ============================================================
+
+set "QW_SELF=%~f0"
+set "QW_RESTORE=0"
+set "QW_NO_PAUSE=0"
+if /i "%~1"=="--restore" set "QW_RESTORE=1"
+if /i "%~1"=="--no-pause" set "QW_NO_PAUSE=1"
+if /i "%~2"=="--restore" set "QW_RESTORE=1"
+if /i "%~2"=="--no-pause" set "QW_NO_PAUSE=1"
+set "QW_SCOPE=@@SCOPE@@"
+set "QW_ACTION=apply"
+set "QW_IMG="
+set "QW_TMP="
+set "QW_B64="
+set "QW_PS1=%TEMP%\Quick-wallpapers_%RANDOM%_%RANDOM%.ps1"
+set "QW_FAIL="
+set "QW_RESTORE_SOFT=0"
+
+:: [1/5] 自动请求管理员权限；用户取消或提权不可用时，继续以当前用户设置。
+fltmc >nul 2>&1
+if not errorlevel 1 goto :qw_admin
+powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "try { Start-Process -FilePath $env:QW_SELF -Verb RunAs; exit 0 } catch { exit 1 }" >nul 2>&1
+if not errorlevel 1 exit /b 0
+echo [提示] 未获得管理员权限，将以当前用户继续设置壁纸。
+
+:qw_admin
+if "%QW_RESTORE%"=="1" goto :qw_do_restore
+
+echo.
+echo  Quick-wallpapers - 一键更换桌面壁纸
+echo  ------------------------------------------------
+echo  [1/5] 正在准备图片...
+
+set "QW_APP=%APPDATA%\Quick-wallpapers"
+set "QW_LOCAL_IMAGE=%QW_APP%\wallpaper.@@EXT@@"
+set "QW_TMP=%QW_APP%\wallpaper.new.@@EXT@@"
+set "QW_COMPOSITE=%QW_APP%\wallpaper.composite.bmp"
+set "QW_IMG=%QW_LOCAL_IMAGE%"
+if not exist "%QW_APP%\" mkdir "%QW_APP%" >nul 2>&1
+if not exist "%QW_APP%\" goto :qw_no_appdata
+del /f /q "%QW_TMP%" >nul 2>&1
+
+@@IMAGE_PREPARE@@
+
+echo  [2/5] 已保存壁纸到本地硬盘。
+:: 只写入当前用户的壁纸相关键值，不改动系统级或其他设置。
+echo  [3/5] 正在写入当前用户的壁纸设置...
+reg add "HKCU\Control Panel\Desktop" /v Wallpaper /t REG_SZ /d "%QW_LOCAL_IMAGE%" /f >nul
+if errorlevel 1 goto :qw_reg_fail
+reg add "HKCU\Control Panel\Desktop" /v WallpaperStyle /t REG_SZ /d 10 /f >nul
+if errorlevel 1 goto :qw_reg_fail
+reg add "HKCU\Control Panel\Desktop" /v TileWallpaper /t REG_SZ /d 0 /f >nul
+if errorlevel 1 goto :qw_reg_fail
+
+echo  [4/5] 正在调用 Windows 壁纸 API 使其立即生效...
+@@WRITE_PS1@@
+set "QW_PS_ERR=0"
+powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%QW_PS1%"
+set "QW_PS_ERR=%errorlevel%"
+del /f /q "%QW_PS1%" >nul 2>&1
+if not "%QW_PS_ERR%"=="0" goto :qw_apply_fail
+
+echo  [5/5] 正在完成并检查系统环境...
+call :qw_detect_restore
+echo.
+echo  ================================================
+echo   [完成] 壁纸已更换并保存到本地硬盘。
+echo  本地副本: %QW_LOCAL_IMAGE%
+echo  显示范围: @@SCOPE_LABEL@@
+echo  现在可以拔出 U 盘；注销或重启后壁纸仍会保留。
+echo  ================================================
+if not "%QW_RESTORE_SOFT%"=="1" goto :qw_after_apply
+echo.
+echo  [注意] 检测到系统还原或还原卡类软件。
+echo         它可能在重启后撤销壁纸设置；如遇恢复，请联系机房管理员。
+:qw_after_apply
+call :qw_cleanup
+if "%QW_NO_PAUSE%"=="1" exit /b 0
+echo.
+choice /c YN /n /d N /t 30 /m "按 Y 恢复 Windows 默认壁纸，按 N 退出（30 秒后自动退出）："
+if errorlevel 2 exit /b 0
+goto :qw_do_restore
+
+:qw_do_restore
+echo.
+echo  Quick-wallpapers - 恢复 Windows 默认壁纸
+echo  ------------------------------------------------
+echo  [1/3] 正在查找系统默认壁纸...
+set "QW_ACTION=restore"
+set "QW_SCOPE=all"
+@@WRITE_PS1@@
+echo  [2/3] 正在恢复默认壁纸...
+powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "%QW_PS1%"
+set "QW_PS_ERR=%errorlevel%"
+del /f /q "%QW_PS1%" >nul 2>&1
+if not "%QW_PS_ERR%"=="0" goto :qw_restore_fail
+reg add "HKCU\Control Panel\Desktop" /v WallpaperStyle /t REG_SZ /d 10 /f >nul
+reg add "HKCU\Control Panel\Desktop" /v TileWallpaper /t REG_SZ /d 0 /f >nul
+echo  [3/3] 正在清理本地壁纸副本...
+if exist "%APPDATA%\Quick-wallpapers\" rd /s /q "%APPDATA%\Quick-wallpapers" >nul 2>&1
+echo.
+echo  [完成] 已恢复 Windows 默认壁纸。
+if "%QW_NO_PAUSE%"=="1" exit /b 0
+echo  按任意键退出...
+pause >nul
+exit /b 0
+
+:qw_cleanup
+if defined QW_PS1 del /f /q "%QW_PS1%" >nul 2>&1
+if defined QW_B64 del /f /q "%QW_B64%" >nul 2>&1
+if defined QW_TMP del /f /q "%QW_TMP%" >nul 2>&1
+exit /b 0
+
+:qw_no_appdata
+set "QW_FAIL=无法创建本地壁纸目录。请确认当前用户对 AppData 有写入权限，且磁盘空间充足。"
+goto :qw_fail
+:qw_source_missing
+set "QW_FAIL=未找到同目录的 @@IMAGE_FILE@@。请将 BAT 和图片放在同一文件夹后再运行。"
+goto :qw_fail
+:qw_copy_fail
+set "QW_FAIL=复制图片到本地硬盘失败。请检查磁盘空间，或将 U 盘写保护关闭后重试。"
+goto :qw_fail
+:qw_save_fail
+set "QW_FAIL=无法把壁纸保存到本地硬盘。请检查磁盘空间和 AppData 写入权限。"
+goto :qw_fail
+:qw_decode_fail
+set "QW_FAIL=无法解码内嵌图片。BAT 文件可能被修改或不完整，请重新生成。"
+goto :qw_fail
+:qw_reg_fail
+set "QW_FAIL=无法写入当前用户的壁纸设置。请使用当前登录用户运行，并检查安全软件是否拦截了注册表操作。"
+goto :qw_fail
+:qw_apply_fail
+set "QW_FAIL=壁纸文件已保存，但调用系统 API 立即生效失败（错误码 %QW_PS_ERR%）。可注销或重启后再次查看。"
+goto :qw_fail
+:qw_restore_fail
+set "QW_FAIL=恢复默认壁纸失败（错误码 %QW_PS_ERR%）。请在 Windows 设置中手动选择一张壁纸。"
+goto :qw_fail
+
+:qw_fail
+call :qw_cleanup
+echo.
+echo  [失败] %QW_FAIL%
+if not "%QW_NO_PAUSE%"=="1" pause
+exit /b 1
+
+:: ============================================================
+:: 轻量检测常见的系统还原 / 还原卡软件。只读取服务和卸载注册表，
+:: 不会修改、禁用或卸载它们。检测到后只提示用户，不阻止壁纸设置。
+:: ============================================================
+:qw_detect_restore
+sc query DFServ >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+sc query DeepFrz >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+sc query ShadowDefender >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\Faronics\Deep Freeze" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\WOW6432Node\Faronics\Deep Freeze" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\ShadowDefender" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\WOW6432Node\ShadowDefender" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "Deep Freeze" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "Deep Freeze" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "Shadow Defender" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "Shadow Defender" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "冰点还原" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "冰点还原" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "还原精灵" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "还原精灵" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "影子系统" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "影子系统" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "硬盘保护" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall" /s /f "硬盘保护" >nul 2>&1
+if not errorlevel 1 set "QW_RESTORE_SOFT=1"
+exit /b 0
+@@PAYLOAD@@

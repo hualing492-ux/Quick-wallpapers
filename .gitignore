@@ -1,0 +1,15 @@
+# 构建中间产物与测试输出
+/build/
+/tests/bin/
+/tests/out/
+/.quick-wallpapers-work/
+/dist/.quick-wallpapers-work/
+
+# 系统与编辑器文件
+Thumbs.db
+Desktop.ini
+.vs/
+.vscode/
+*.user
+*.suo
+*.log
