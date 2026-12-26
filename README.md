@@ -160,5 +160,5 @@ Quick-wallpapers/
 
 - 本项目：MIT License，见 [LICENSE](LICENSE)。
 - 第三方组件与许可：见 [third_party/NOTICE.md](third_party/NOTICE.md) 及 `third_party/licenses/`。
-- GitHub 仓库：<https://github.com/hualing492-ux/Quick-wallpapers>（上传时为私有仓库，后续由维护者决定何时公开）。
+- GitHub 仓库：<https://github.com/hualing492-ux/Quick-wallpapers>（公开仓库，MIT License）。
 - 没有代码签名证书：主程序与生成的 BAT 均未签名，SmartScreen 可能提示“未知发布者”；处理方式及正式发布建议见白名单说明。
